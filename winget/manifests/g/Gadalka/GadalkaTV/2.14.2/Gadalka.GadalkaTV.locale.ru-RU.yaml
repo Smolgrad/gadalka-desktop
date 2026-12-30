@@ -1,0 +1,34 @@
+# Created with Gadalka.tv Desktop Packager
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.6.0.schema.json
+
+PackageIdentifier: Gadalka.GadalkaTV
+PackageVersion: 2.14.2
+PackageLocale: ru-RU
+Publisher: Gadalka.tv
+PublisherUrl: https://app.gadalka.tv/
+PublisherSupportUrl: https://app.gadalka.tv/developer/
+PrivacyUrl: https://app.gadalka.tv/privacy.html
+Author: Gadalka.tv
+PackageName: Гадалка (Gadalka.tv)
+PackageUrl: https://app.gadalka.tv/
+License: Проприетарная лицензия
+LicenseUrl: https://app.gadalka.tv/terms.html
+Copyright: Copyright (c) 2026 Gadalka.tv. Все права защищены.
+ShortDescription: Спокойный дневник снов, Таро 78, Кумалак 41 и лунный календарь 2027 (18+).
+Description: >-
+  Гадалка (Gadalka.tv) — спокойное пространство для ежедневного самопознания:
+  расклады Таро 78, традиционный казахский Кумалак на 41 камушек, офлайн-сонник и дневник
+  знаков 11:11, лунный календарь 2027 года, вечерний полноэкранный режим и приватный чат
+  с Татьяной внутри приложения. Предназначено для пользователей старше 18 лет.
+Tags:
+  - дневник-снов
+  - кумалак
+  - лунный-календарь
+  - сонник
+  - таро
+ReleaseNotes: >-
+  Флагманский выпуск для Windows (v2.14.2): автономное окно приложения в тёмной обсидиановой
+  теме, Таро 78, Кумалак 41, сонник и лунный календарь 2027.
+ReleaseNotesUrl: https://github.com/Smolgrad/gadalka-desktop/releases/tag/v2.14.2
+ManifestType: locale
+ManifestVersion: 1.6.0

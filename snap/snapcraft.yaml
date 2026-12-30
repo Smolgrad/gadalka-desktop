@@ -1,0 +1,47 @@
+name: gadalka
+base: core24
+version: '2.14.2'
+title: Gadalka
+summary: Calm daily reflection, dream journal, and 2027 lunar guide (18+)
+description: |
+  Gadalka is a calm cultural reflection workspace bringing together 78-card Tarot,
+  traditional Kazakh 41-stone Kumalak, an offline-friendly dream symbol journal,
+  a 2027 lunar rhythm calendar, Evening Sanctuary TV mode, and optional private
+  consultations inside one uncluttered app. Intended for adults aged 18+.
+
+license: Proprietary
+website: https://app.gadalka.tv/
+source-code: https://github.com/Smolgrad/gadalka-desktop
+contact: https://app.gadalka.tv/developer/
+issues: https://github.com/Smolgrad/gadalka-desktop/issues
+icon: snap/gui/gadalka.png
+
+grade: stable
+confinement: strict
+
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  gadalka:
+    command: bin/gadalka
+    desktop: snap/gui/gadalka.desktop
+    plugs:
+      - network
+      - desktop
+      - desktop-legacy
+      - wayland
+      - x11
+      - opengl
+
+parts:
+  gadalka:
+    plugin: dump
+    source: .
+    organize:
+      gadalka.sh: bin/gadalka
+    stage:
+      - bin/gadalka
+      - snap/gui/gadalka.desktop
+      - snap/gui/gadalka.png

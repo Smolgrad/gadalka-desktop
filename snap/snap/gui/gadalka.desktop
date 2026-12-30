@@ -1,0 +1,42 @@
+[Desktop Entry]
+Version=1.5
+Type=Application
+Name=Gadalka
+Name[ru]=Гадалка
+GenericName=Daily Reflection & Dream Journal
+GenericName[ru]=Дневник снов, Таро и Кумалак 41
+Comment=Calm daily reflection, Tarot, Kumalak 41, offline dream journal, and 2027 lunar guide (18+)
+Comment[ru]=Спокойный дневник снов, Таро, Кумалак 41, лунный календарь 2027 и приватный чат с Татьяной (18+)
+Exec=gadalka %u
+Icon=${SNAP}/snap/gui/gadalka.png
+Terminal=false
+Categories=Utility;
+Keywords=Tarot;Dreams;Kumalak;Lunar;Calendar;Journal;Reflection;Gadalka;
+StartupNotify=true
+StartupWMClass=tv.gadalka.app
+Actions=Tarot;Kumalak;Dreams;Chat;TVMode;
+
+[Desktop Action Tarot]
+Name=Tarot 78
+Name[ru]=Таро 78
+Exec=gadalka tarot
+
+[Desktop Action Kumalak]
+Name=Kumalak 41
+Name[ru]=Кумалак 41
+Exec=gadalka kumalak
+
+[Desktop Action Dreams]
+Name=Dream Journal
+Name[ru]=Сонник и дневник снов
+Exec=gadalka dreams
+
+[Desktop Action Chat]
+Name=Private Chat
+Name[ru]=Личный чат
+Exec=gadalka chat
+
+[Desktop Action TVMode]
+Name=Evening Sanctuary (TV Mode)
+Name[ru]=Вечерний режим (ТВ)
+Exec=gadalka tv

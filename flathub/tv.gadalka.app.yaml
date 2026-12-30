@@ -1,0 +1,28 @@
+app-id: tv.gadalka.app
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+command: gadalka
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+modules:
+  - name: gadalka
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 gadalka.sh /app/bin/gadalka
+      - install -Dm644 tv.gadalka.app.desktop /app/share/applications/tv.gadalka.app.desktop
+      - install -Dm644 tv.gadalka.app.metainfo.xml /app/share/metainfo/tv.gadalka.app.metainfo.xml
+      - install -Dm644 tv.gadalka.app.png /app/share/icons/hicolor/512x512/apps/tv.gadalka.app.png
+    sources:
+      - type: file
+        path: gadalka.sh
+      - type: file
+        path: tv.gadalka.app.desktop
+      - type: file
+        path: tv.gadalka.app.metainfo.xml
+      - type: file
+        path: tv.gadalka.app.png

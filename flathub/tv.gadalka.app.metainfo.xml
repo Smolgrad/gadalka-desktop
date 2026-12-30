@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>tv.gadalka.app</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary=https://app.gadalka.tv/terms.html</project_license>
+  <name>Gadalka</name>
+  <name xml:lang="ru">Гадалка</name>
+  <summary>Calm daily reflection, dream journal, and 2027 lunar guide (18+)</summary>
+  <summary xml:lang="ru">Дневник снов, Таро, Кумалак 41 и лунный календарь 2027 (18+)</summary>
+
+  <developer id="tv.gadalka">
+    <name>Gadalka.tv</name>
+  </developer>
+
+  <launchable type="desktop-id">tv.gadalka.app.desktop</launchable>
+
+  <description>
+    <p>
+      Gadalka is a calm cultural reflection workspace designed for desktop and mobile devices.
+      It brings together traditional symbolic spreads, a searchable dream symbol journal,
+      the 2027 lunar rhythm calendar, and optional private consultations with Tatiana inside one uncluttered app.
+    </p>
+    <p>Key features included in Gadalka 2.14.2:</p>
+    <ul>
+      <li>78-card Tarot daily reflection and three-card spreads</li>
+      <li>Traditional Kazakh 41-stone Kumalak interactive layout and history</li>
+      <li>Offline-friendly dream symbol journal and 11:11 sign notes</li>
+      <li>2027 lunar calendar with daily rhythm highlights</li>
+      <li>Private in-app consultation chat and fullscreen Evening Sanctuary TV mode</li>
+    </ul>
+    <p>
+      Intended for adults aged 18+ for personal reflection, cultural exploration, and entertainment.
+      Readings do not constitute medical, legal, or financial advice.
+    </p>
+  </description>
+
+  <url type="homepage">https://app.gadalka.tv/</url>
+  <url type="help">https://app.gadalka.tv/developer/</url>
+  <url type="contact">https://app.gadalka.tv/developer/</url>
+  <url type="vcs-browser">https://github.com/Smolgrad/gadalka-desktop</url>
+
+  <branding>
+    <color type="primary" scheme_preference="dark">#08070B</color>
+    <color type="primary" scheme_preference="light">#D4AF37</color>
+  </branding>
+
+  <screenshots>
+    <screenshot type="default">
+      <image type="source" width="1280" height="960">https://app.gadalka.tv/tv/assets/tarot_velvet_hero.jpg</image>
+      <caption>78-card Tarot spreads on obsidian velvet</caption>
+    </screenshot>
+    <screenshot>
+      <image type="source" width="1280" height="720">https://app.gadalka.tv/tv/assets/kumalak_bowl_stage.jpg</image>
+      <caption>Traditional 41-stone Kumalak interactive reading</caption>
+    </screenshot>
+    <screenshot>
+      <image type="source" width="1280" height="960">https://app.gadalka.tv/tv/assets/dream_moon_hero.jpg</image>
+      <caption>Dream symbol journal and 2027 lunar calendar</caption>
+    </screenshot>
+    <screenshot>
+      <image type="source" width="1280" height="720">https://app.gadalka.tv/tv/assets/hearth-ambient-2027.jpg</image>
+      <caption>Evening Sanctuary calm desktop and TV mode</caption>
+    </screenshot>
+  </screenshots>
+
+  <categories>
+    <category>Utility</category>
+  </categories>
+
+  <keywords>
+    <keyword>tarot</keyword>
+    <keyword>dreams</keyword>
+    <keyword>kumalak</keyword>
+    <keyword>lunar</keyword>
+    <keyword>journal</keyword>
+    <keyword>reflection</keyword>
+  </keywords>
+
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-chat">intense</content_attribute>
+    <content_attribute id="money-purchasing">mild</content_attribute>
+  </content_rating>
+
+  <custom>
+    <value key="age-rating">18+</value>
+    <value key="privacy-url">https://app.gadalka.tv/privacy.html</value>
+  </custom>
+
+  <releases>
+    <release version="2.14.2" date="2026-12-30">
+      <url type="details">https://github.com/Smolgrad/gadalka-desktop/releases/tag/v2.14.2</url>
+      <description>
+        <p>Initial flagship desktop release of Gadalka 2.14.2 for Linux, macOS, and Windows.</p>
+        <ul>
+          <li>Quick desktop actions for Tarot 78, Kumalak 41, Dream Journal, Private Chat, and Evening Sanctuary TV mode</li>
+          <li>Verified obsidian and gold visual identity with 512x512 desktop icon</li>
+          <li>Full 2027 lunar guide and offline-capable dream lookup</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+</component>
