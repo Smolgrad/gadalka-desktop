@@ -1,0 +1,35 @@
+# Created with Gadalka.tv Desktop Packager v2.15.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.6.0.schema.json
+
+PackageIdentifier: Gadalka.GadalkaTV
+PackageVersion: 2.15.0
+PackageLocale: ru-RU
+Publisher: Gadalka.tv
+PublisherUrl: https://app.gadalka.tv/
+PublisherSupportUrl: https://app.gadalka.tv/developer/
+PrivacyUrl: https://app.gadalka.tv/privacy.html
+Author: Gadalka.tv
+PackageName: Гадалка (Gadalka.tv)
+PackageUrl: https://app.gadalka.tv/
+License: Проприетарная лицензия
+LicenseUrl: https://app.gadalka.tv/terms.html
+Copyright: Copyright (c) 2026 Gadalka.tv. Все права защищены.
+ShortDescription: Карта дня, лунный календарь 2027, живой трей (Ctrl+Shift+G), виджет Windows 11, Таро и Кумалак 41 (18+).
+Description: >-
+  Гадалка (Gadalka.tv) — спокойное пространство для ежедневного самопознания на Windows 10 и Windows 11:
+  расклады Таро 78, традиционный казахский Кумалак на 41 камушек, офлайн-сонник, лунный календарь 2027,
+  живой статус лунного дня в системном трее с горячей клавишей Ctrl+Shift+G, карточка для панели виджетов
+  Windows 11 и приватный чат с Татьяной. Предназначено для пользователей старше 18 лет.
+Tags:
+  - дневник-снов
+  - кумалак
+  - лунный-календарь
+  - сонник
+  - таро
+  - виджеты
+ReleaseNotes: >-
+  Выпуск v2.15.0 для Windows 10/11: живой статус лунного дня в трее, быстрое меню (Карта дня, Чат с Татьяной,
+  Кумалак 41), глобальная клавиша Ctrl+Shift+G и Adaptive Card v1.6 для Windows 11 Widgets Board.
+ReleaseNotesUrl: https://github.com/Smolgrad/gadalka-desktop/releases/tag/v2.15.0
+ManifestType: locale
+ManifestVersion: 1.6.0

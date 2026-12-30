@@ -1,0 +1,163 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.6",
+  "fallbackText": "Gadalka.tv — Карта дня, лунный ритм и Час силы",
+  "body": [
+    {
+      "type": "ColumnSet",
+      "columns": [
+        {
+          "type": "Column",
+          "width": "stretch",
+          "verticalContentAlignment": "Center",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "✦ GADALKA.TV",
+              "weight": "Bolder",
+              "size": "Small",
+              "color": "Warning",
+              "spacing": "None"
+            }
+          ]
+        },
+        {
+          "type": "Column",
+          "width": "auto",
+          "verticalContentAlignment": "Center",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "${moonEmoji} ${lunarDay} л.д.",
+              "size": "Small",
+              "weight": "Bolder",
+              "isSubtle": true,
+              "horizontalAlignment": "Right",
+              "spacing": "None"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "style": "emphasis",
+      "bleed": false,
+      "spacing": "Small",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "КАРТА ДНЯ · АРКАН ${cardRoman}",
+          "size": "Small",
+          "weight": "Bolder",
+          "color": "Warning",
+          "spacing": "None"
+        },
+        {
+          "type": "TextBlock",
+          "text": "${cardName}",
+          "size": "Large",
+          "weight": "Bolder",
+          "wrap": true,
+          "spacing": "ExtraSmall"
+        },
+        {
+          "type": "TextBlock",
+          "text": "${cardArchetype}",
+          "size": "Small",
+          "color": "Warning",
+          "isSubtle": true,
+          "wrap": true,
+          "spacing": "None",
+          "$when": "${$host.widgetSize != 'small'}"
+        },
+        {
+          "type": "TextBlock",
+          "text": "${cardAdvice}",
+          "size": "Small",
+          "wrap": true,
+          "maxLines": 3,
+          "spacing": "Small",
+          "$when": "${$host.widgetSize != 'small'}"
+        }
+      ]
+    },
+    {
+      "type": "ColumnSet",
+      "spacing": "Small",
+      "columns": [
+        {
+          "type": "Column",
+          "width": "stretch",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "✦ Час силы",
+              "size": "Small",
+              "isSubtle": true,
+              "spacing": "None"
+            },
+            {
+              "type": "TextBlock",
+              "text": "${powerWindow}",
+              "size": "Medium",
+              "weight": "Bolder",
+              "color": "Warning",
+              "spacing": "None"
+            }
+          ]
+        },
+        {
+          "type": "Column",
+          "width": "stretch",
+          "$when": "${$host.widgetSize != 'small'}",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "Руна дня",
+              "size": "Small",
+              "isSubtle": true,
+              "spacing": "None"
+            },
+            {
+              "type": "TextBlock",
+              "text": "${runeSymbol} ${runeName}",
+              "size": "Medium",
+              "weight": "Bolder",
+              "spacing": "None"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "text": "${powerLabel} · ${moonPhaseName} (${illuminationPct}%)",
+      "size": "Small",
+      "isSubtle": true,
+      "wrap": true,
+      "spacing": "Small",
+      "$when": "${$host.widgetSize == 'large'}"
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.OpenUrl",
+      "title": "✦ Чат с Татьяной",
+      "url": "https://app.gadalka.tv/chat",
+      "style": "positive"
+    },
+    {
+      "type": "Action.OpenUrl",
+      "title": "Карта дня",
+      "url": "https://app.gadalka.tv/"
+    },
+    {
+      "type": "Action.OpenUrl",
+      "title": "Кумалак 41",
+      "url": "https://app.gadalka.tv/kumalak/index.html",
+      "$when": "${$host.widgetSize == 'large'}"
+    }
+  ]
+}

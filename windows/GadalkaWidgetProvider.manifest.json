@@ -1,0 +1,31 @@
+{
+  "widgets": [
+    {
+      "name": "Gadalka.tv — Карта дня и Час силы",
+      "short_name": "Карта дня",
+      "tag": "gadalka-daily-sanctuary",
+      "description": "Живая Карта дня, актуальный лунный день, Руна дня, Час силы и быстрый переход в чат с Татьяной (18+).",
+      "template": "Assets/Widgets/GadalkaDailyWidget.adaptivecard.json",
+      "ms_ac_template": "Assets/Widgets/GadalkaDailyWidget.adaptivecard.json",
+      "data": "https://api.app.gadalka.tv/v1/daily",
+      "timing_data": "https://api.app.gadalka.tv/v1/daily/timing?market=ru",
+      "type": "application/json",
+      "screenshots": [
+        {
+          "src": "https://app.gadalka.tv/tv/assets/tarot_velvet_hero.jpg",
+          "sizes": "1280x960",
+          "label": "Gadalka.tv Карта дня и Час силы"
+        }
+      ],
+      "icons": [
+        {
+          "src": "Images/Square150x150Logo.scale-200.png",
+          "sizes": "300x300"
+        }
+      ],
+      "auth": false,
+      "update": 1800,
+      "supported_sizes": ["small", "medium", "large"]
+    }
+  ]
+}

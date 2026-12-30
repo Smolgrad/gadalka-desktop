@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-VERSION="2.14.2"
-BUILD_NUM="2142"
+VERSION="2.15.0"
+BUILD_NUM="2150"
 BUNDLE_ID="tv.gadalka.desktop"
 APP_NAME="Gadalka"
+MIN_MACOS="12.0"
 
 ROOT="/Users/vadim/.gemini/antigravity/scratch/gadalka-mobile-app"
 SRC_DIR="$ROOT/apps/desktop/macos"
@@ -16,16 +17,19 @@ DMG_PATH="$OUT_DIR/${APP_NAME}-${VERSION}-macOS.dmg"
 ZIP_PATH="$OUT_DIR/${APP_NAME}-${VERSION}-macOS.zip"
 JSON_PATH="$OUT_DIR/latest-mac.json"
 
-rm -rf "$OUT_DIR"
-mkdir -p "$OUT_DIR" "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources"
+mkdir -p "$OUT_DIR"
+rm -rf "$APP_BUNDLE" "$DMG_PATH" "$ZIP_PATH" "$OUT_DIR/${APP_NAME}-arm64" "$OUT_DIR/${APP_NAME}-x86_64"
+mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources"
 
-echo "[1/6] Compiling universal binary (arm64 + x86_64)..."
-swiftc -O -target arm64-apple-macosx13.0 \
+echo "[1/6] Compiling universal binary (arm64 + x86_64, macOS ${MIN_MACOS}+)..."
+swiftc -O -target "arm64-apple-macosx${MIN_MACOS}" \
   -framework AppKit -framework WebKit -framework UniformTypeIdentifiers \
+  -framework UserNotifications -framework Carbon \
   "$SRC_DIR/GadalkaDesktop.swift" -o "$OUT_DIR/${APP_NAME}-arm64"
 
-swiftc -O -target x86_64-apple-macosx13.0 \
+swiftc -O -target "x86_64-apple-macosx${MIN_MACOS}" \
   -framework AppKit -framework WebKit -framework UniformTypeIdentifiers \
+  -framework UserNotifications -framework Carbon \
   "$SRC_DIR/GadalkaDesktop.swift" -o "$OUT_DIR/${APP_NAME}-x86_64"
 
 lipo -create "$OUT_DIR/${APP_NAME}-arm64" "$OUT_DIR/${APP_NAME}-x86_64" \
@@ -36,6 +40,7 @@ lipo -info "$APP_BUNDLE/Contents/MacOS/${APP_NAME}"
 
 echo "[2/6] Generating AppIcon.icns via sips + iconutil..."
 ICONSET_DIR="$OUT_DIR/AppIcon.iconset"
+rm -rf "$ICONSET_DIR"
 mkdir -p "$ICONSET_DIR"
 for sz in 16 32 128 256 512; do
   sips -z "$sz" "$sz" "$ICON_SRC" --out "$ICONSET_DIR/icon_${sz}x${sz}.png" >/dev/null
@@ -45,14 +50,14 @@ done
 iconutil -c icns "$ICONSET_DIR" -o "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
 rm -rf "$ICONSET_DIR"
 
-echo "[3/6] Writing Info.plist..."
+echo "[3/6] Writing Info.plist (with gadalka:// URL scheme & macOS ${MIN_MACOS}+)..."
 cat > "$APP_BUNDLE/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key>
-    <string>en</string>
+    <string>ru</string>
     <key>CFBundleDisplayName</key>
     <string>${APP_NAME}</string>
     <key>CFBundleExecutable</key>
@@ -71,16 +76,31 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<EOF
     <string>${VERSION}</string>
     <key>CFBundleVersion</key>
     <string>${BUILD_NUM}</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>CFBundleURLName</key>
+            <string>${BUNDLE_ID}.deeplink</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>gadalka</string>
+            </array>
+        </dict>
+    </array>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.lifestyle</string>
     <key>LSMinimumSystemVersion</key>
-    <string>13.0</string>
+    <string>${MIN_MACOS}</string>
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSHumanReadableCopyright</key>
     <string>Copyright © 2026 Gadalka.tv. All rights reserved.</string>
     <key>NSSupportsAutomaticGraphicsSwitching</key>
     <true/>
+    <key>NSUserNotificationAlertStyle</key>
+    <string>alert</string>
 </dict>
 </plist>
 EOF
@@ -118,7 +138,14 @@ cat > "$JSON_PATH" <<EOF
   "zip_sha256": "${ZIP_SHA}",
   "zip_size": ${ZIP_BYTES},
   "arch": "universal",
-  "min_macos": "13.0",
+  "min_macos": "${MIN_MACOS}",
+  "features": [
+    "menubar_live_lunar_strip",
+    "obsidian_gold_popover",
+    "global_hotkey_cmd_shift_g",
+    "native_un_notifications",
+    "gadalka_deeplinks"
+  ],
   "release_date": "2026-12-30"
 }
 EOF

@@ -4,37 +4,48 @@ Type=Application
 Name=Gadalka
 Name[ru]=Гадалка
 GenericName=Daily Reflection & Dream Journal
-GenericName[ru]=Дневник снов, Таро и Кумалак 41
-Comment=Calm daily reflection, Tarot, Kumalak 41, offline dream journal, and 2027 lunar guide (18+)
-Comment[ru]=Спокойный дневник снов, Таро, Кумалак 41, лунный календарь 2027 и приватный чат с Татьяной (18+)
+GenericName[ru]=Карта дня, Сонник, Таро и Кумалак 41
+Comment=Calm daily reflection, Card of the Day, Tarot, Kumalak 41, offline dream journal, and 2027 lunar guide (18+)
+Comment[ru]=Карта дня, лунный календарь 2027, Сонник, Таро 78, Кумалак 41 и личный чат с Татьяной (18+)
 Exec=gadalka %u
 Icon=tv.gadalka.app
 Terminal=false
 Categories=Utility;
-Keywords=Tarot;Dreams;Kumalak;Lunar;Calendar;Journal;Reflection;Gadalka;
+Keywords=Tarot;Dreams;Kumalak;Lunar;Calendar;Journal;Reflection;Gadalka;Таро;Сонник;Кумалак;
+MimeType=x-scheme-handler/gadalka;
 StartupNotify=true
 StartupWMClass=tv.gadalka.app
-Actions=Tarot;Kumalak;Dreams;Chat;TVMode;
+Actions=Today;Chat;Dreams;Kumalak;Tarot;Tray;TVMode;
 
-[Desktop Action Tarot]
-Name=Tarot 78
-Name[ru]=Таро 78
-Exec=gadalka tarot
+[Desktop Action Today]
+Name=Card of the Day
+Name[ru]=Карта дня
+Exec=gadalka today
+
+[Desktop Action Chat]
+Name=Chat with Tatiana
+Name[ru]=Чат с Татьяной
+Exec=gadalka chat
+
+[Desktop Action Dreams]
+Name=Dream Journal
+Name[ru]=Сонник
+Exec=gadalka dreams
 
 [Desktop Action Kumalak]
 Name=Kumalak 41
 Name[ru]=Кумалак 41
 Exec=gadalka kumalak
 
-[Desktop Action Dreams]
-Name=Dream Journal
-Name[ru]=Сонник и дневник снов
-Exec=gadalka dreams
+[Desktop Action Tarot]
+Name=Tarot 78
+Name[ru]=Таро 78
+Exec=gadalka tarot
 
-[Desktop Action Chat]
-Name=Private Chat
-Name[ru]=Личный чат
-Exec=gadalka chat
+[Desktop Action Tray]
+Name=Live Lunar Tray Indicator
+Name[ru]=Живая строка в трее
+Exec=gadalka tray
 
 [Desktop Action TVMode]
 Name=Evening Sanctuary (TV Mode)
