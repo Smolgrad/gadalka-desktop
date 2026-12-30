@@ -20,7 +20,7 @@
       It brings together traditional symbolic spreads, a searchable dream symbol journal,
       the 2027 lunar rhythm calendar, and optional private consultations with Tatiana inside one uncluttered app.
     </p>
-    <p>Key features included in Gadalka 2.15.0:</p>
+    <p>Key features included in Gadalka 2.15.1:</p>
     <ul>
       <li>78-card Tarot daily reflection and three-card spreads</li>
       <li>Traditional Kazakh 41-stone Kumalak interactive layout and history</li>
@@ -93,6 +93,17 @@
   </custom>
 
   <releases>
+    <release version="2.15.1" date="2026-12-30">
+      <url type="details">https://github.com/Smolgrad/gadalka-desktop/releases/tag/v2.15.1</url>
+      <description>
+        <p>Gadalka 2.15.1 introduces native first-party anonymous product telemetry across Linux, macOS, and Windows.</p>
+        <ul>
+          <li>Built-in privacy-first anonymous product telemetry (zero PII, zero third-party SDKs or trackers) to continuously improve daily rituals and desktop ergonomics</li>
+          <li>Non-blocking batched event delivery in the Linux System Tray / AppIndicator daemon with graceful flush on exit</li>
+          <li>Includes all v2.15.0 live lunar tray status, desktop Quick Actions, and gadalka:// deep-link enhancements</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.15.0" date="2026-12-30">
       <url type="details">https://github.com/Smolgrad/gadalka-desktop/releases/tag/v2.15.0</url>
       <description>

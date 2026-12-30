@@ -1,0 +1,17 @@
+# Created with Gadalka.tv Desktop Packager v2.15.1
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+
+PackageIdentifier: Gadalka.GadalkaTV
+PackageVersion: 2.15.1
+Platform:
+  - Windows.Universal
+MinimumOSVersion: 10.0.19041.0
+InstallerType: msix
+PackageFamilyName: Gadalka.tv.Gadalka.tvTarotDreams_q4w6z6r7nrpam
+ReleaseDate: 2026-12-30
+Installers:
+  - Architecture: neutral
+    InstallerUrl: https://app.gadalka.tv/downloads/Gadalka-2.15.1-neutral.msix
+    InstallerSha256: 1DAE7E1CE659DDD759F7B59EDAEAC22405F3BB6B0260BF90366B81BFE41B10BA
+ManifestType: installer
+ManifestVersion: 1.6.0

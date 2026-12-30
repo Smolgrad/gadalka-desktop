@@ -7,7 +7,7 @@ import WebKit
 
 private enum AppConfig {
     static let appName = "Gadalka"
-    static let version = "2.15.0"
+    static let version = "2.15.1"
     static let bundleId = "tv.gadalka.desktop"
 
     static let homeURL = URL(string: "https://app.gadalka.tv/")!
@@ -912,10 +912,18 @@ final class GadalkaAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegat
 
         loadURL(AppConfig.homeURL)
         ritualStore.refresh()
+        GadalkaTelemetry.shared.track(
+            eventType: "app_open",
+            target: "desktop_launch",
+            screen: "today",
+            metaTag: "v_\(AppConfig.version)",
+            flushImmediately: true
+        )
         NSApp.activate(ignoringOtherApps: true)
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        GadalkaTelemetry.shared.flushOnTerminate()
         refreshTimer?.invalidate()
         hotkeyManager?.unregister()
     }
@@ -1023,6 +1031,12 @@ final class GadalkaAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegat
         if popover.isShown {
             popover.performClose(nil)
         } else {
+            GadalkaTelemetry.shared.track(
+                eventType: "tab_click",
+                target: "tray_popover",
+                screen: "tray_popover",
+                metaTag: "card_\(ritualStore.current.cardRoman)"
+            )
             popoverVC.apply(snapshot: ritualStore.current)
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             popover.contentViewController?.view.window?.makeKey()
@@ -1086,6 +1100,12 @@ final class GadalkaAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegat
 
     private func setupGlobalHotkey() {
         hotkeyManager = GlobalHotkeyManager { [weak self] in
+            GadalkaTelemetry.shared.track(
+                eventType: "tool_used",
+                target: "desktop_hotkey",
+                screen: "window_toggle",
+                metaTag: "cmd_shift_g"
+            )
             self?.toggleMainWindow()
         }
     }
@@ -1352,9 +1372,35 @@ final class GadalkaAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegat
         NSApp.mainMenu = mainMenu
     }
 
+    private func screenKey(for url: URL) -> String {
+        let p = url.path.lowercased()
+        if p.contains("chat") { return "chat" }
+        if p.contains("kumalak") { return "kumalak" }
+        if p.contains("tarot") { return "tarot78" }
+        if p.contains("sonnik") { return "dreams" }
+        if p.contains("/tv") { return "tv_mode" }
+        return "today"
+    }
+
     private func loadURL(_ url: URL) {
         lastRequestedURL = url
         offlineOverlay.isHidden = true
+        let nextScreen = screenKey(for: url)
+        GadalkaTelemetry.shared.enterScreen(nextScreen)
+        if nextScreen == "chat" {
+            GadalkaTelemetry.shared.track(
+                eventType: "tatiana_chat_click",
+                target: "chat",
+                screen: "chat",
+                flushImmediately: true
+            )
+        } else {
+            GadalkaTelemetry.shared.track(
+                eventType: "tab_click",
+                target: nextScreen,
+                screen: nextScreen
+            )
+        }
         var request = URLRequest(url: url, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30)
         request.setValue("GadalkaDesktop/\(AppConfig.version)", forHTTPHeaderField: "X-Gadalka-Client")
         webView.load(request)
@@ -1583,8 +1629,13 @@ final class GadalkaAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegat
     }
 }
 
-let app = NSApplication.shared
-app.setActivationPolicy(.regular)
-let delegate = GadalkaAppDelegate()
-app.delegate = delegate
-app.run()
+@main
+enum GadalkaDesktopEntry {
+    static func main() {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.regular)
+        let delegate = GadalkaAppDelegate()
+        app.delegate = delegate
+        app.run()
+    }
+}

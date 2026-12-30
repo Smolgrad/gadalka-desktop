@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Gadalka.tv v2.15.0 — Linux System Tray / AppIndicator Live Status Daemon.
+Gadalka.tv v2.15.1 — Linux System Tray / AppIndicator Live Status Daemon.
 Works across modern and older Linux desktops:
   1. AyatanaAppIndicator3 (Ubuntu 22.04/24.04+, Debian 12+, GNOME AppIndicator, KDE Plasma 6)
   2. AppIndicator3 (older Ubuntu 18.04/20.04, Linux Mint, Unity)
@@ -17,14 +17,100 @@ import signal
 import subprocess
 import sys
 import threading
+import time
 import urllib.request
+import uuid
 from pathlib import Path
 
 APP_ID = "tv.gadalka.app"
+TELEMETRY_APP_ID = "gadalka_desktop_linux"
+TELEMETRY_BATCH_URL = "https://api.app.gadalka.tv/v1/analytics/batch"
+TELEMETRY_EVENT_URL = "https://api.app.gadalka.tv/v1/analytics/event"
 DAILY_URL = "https://api.app.gadalka.tv/v1/daily"
 TIMING_URL = "https://api.app.gadalka.tv/v1/daily/timing?market=ru"
 REFRESH_INTERVAL_SEC = 1800
 LOCK_PATH = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "gadalka-tv-tray.lock"
+
+
+class GadalkaTelemetry:
+    """First-party anonymous self-learning telemetry for Linux Tray (0 PII)."""
+
+    def __init__(self) -> None:
+        self.session_id = str(uuid.uuid4())
+        self.started_at = time.monotonic()
+        self._lock = threading.Lock()
+        self._queue: list[dict] = []
+        raw_lang = (os.environ.get("LANG") or "ru_RU").split(".")[0].lower()
+        parts = raw_lang.split("_")
+        self.lang = parts[0][:2] if parts and len(parts[0]) >= 2 and parts[0][:2].isalpha() else "ru"
+        self.country = parts[1][:2] if len(parts) > 1 and len(parts[1]) >= 2 and parts[1][:2].isalpha() else "ru"
+
+    def track(
+        self,
+        event_type: str,
+        target: str,
+        screen: str | None = None,
+        duration_sec: int | None = None,
+        meta_tag: str | None = None,
+        flush_now: bool = False,
+    ) -> None:
+        ev: dict = {
+            "appId": TELEMETRY_APP_ID,
+            "eventType": event_type[:40],
+            "target": target[:64],
+            "country": self.country,
+            "lang": self.lang,
+            "platform": "desktop_linux",
+            "sessionId": self.session_id,
+        }
+        if screen:
+            ev["screen"] = screen[:48]
+        if isinstance(duration_sec, int) and duration_sec > 0:
+            ev["durationSec"] = min(7200, duration_sec)
+        if meta_tag:
+            ev["metaTag"] = meta_tag[:64]
+
+        with self._lock:
+            self._queue.append(ev)
+            should_flush = flush_now or len(self._queue) >= 8
+
+        if should_flush:
+            self.flush_async()
+
+    def flush_async(self) -> None:
+        threading.Thread(target=self.flush_sync, daemon=True).start()
+
+    def flush_sync(self) -> None:
+        with self._lock:
+            if not self._queue:
+                return
+            batch = self._queue[:50]
+            self._queue = self._queue[50:]
+        try:
+            url = TELEMETRY_EVENT_URL if len(batch) == 1 else TELEMETRY_BATCH_URL
+            body = json.dumps(batch[0] if len(batch) == 1 else {"events": batch}).encode("utf-8")
+            req = urllib.request.Request(
+                url,
+                data=body,
+                headers={
+                    "Content-Type": "application/json",
+                    "User-Agent": "GadalkaDesktop/2.15.1 (Linux)",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=5):
+                pass
+        except Exception:
+            pass
+
+    def flush_on_exit(self) -> None:
+        elapsed = int(round(time.monotonic() - self.started_at))
+        if elapsed > 0:
+            self.track("screen_dwell", "linux_tray", screen="linux_tray", duration_sec=elapsed, meta_tag="tray_exit")
+        self.flush_sync()
+
+
+TELEMETRY = GadalkaTelemetry()
 
 ARCANA = [
     ("Шут", "Один лёгкий и честный шаг откроет новую дорогу."),
@@ -78,7 +164,7 @@ def offline_snapshot() -> dict:
 
 def fetch_snapshot() -> dict:
     snap = offline_snapshot()
-    headers = {"User-Agent": "GadalkaDesktop/2.15.0 (Linux)"}
+    headers = {"User-Agent": "GadalkaDesktop/2.15.1 (Linux)"}
     try:
         req = urllib.request.Request(DAILY_URL, headers=headers)
         with urllib.request.urlopen(req, timeout=8) as resp:
@@ -104,6 +190,10 @@ def fetch_snapshot() -> dict:
 
 
 def open_action(action: str) -> None:
+    if action == "chat":
+        TELEMETRY.track("tatiana_chat_click", "chat", screen="linux_tray", meta_tag="tray_menu", flush_now=True)
+    else:
+        TELEMETRY.track("tab_click", action, screen="linux_tray", meta_tag="tray_menu")
     launcher = shutil.which("gadalka-tv") or shutil.which("gadalka") or "/usr/bin/gadalka-tv"
     if os.path.exists(launcher):
         subprocess.Popen([launcher, "--no-tray", action], start_new_session=True)
@@ -120,6 +210,7 @@ def open_action(action: str) -> None:
 
 
 def notify_desktop(snap: dict) -> None:
+    TELEMETRY.track("tool_used", "daily_notification", screen="linux_tray", meta_tag="tray_notify")
     if shutil.which("notify-send"):
         title = f"✦ {snap['lunar_day']} л.д. · {snap['card_name']}"
         body = f"Час силы: {snap['power_window']}\n{snap['card_advice']}"
@@ -193,7 +284,11 @@ def main() -> int:
     item_refresh = Gtk.MenuItem(label="Обновить лунный ритм")
     menu.append(item_refresh)
     menu.append(Gtk.SeparatorMenuItem())
-    menu.append(mk_item("Выход из трея", Gtk.main_quit))
+    def quit_tray() -> None:
+        TELEMETRY.flush_on_exit()
+        Gtk.main_quit()
+
+    menu.append(mk_item("Выход из трея", quit_tray))
     menu.show_all()
 
     indicator = None
@@ -237,6 +332,7 @@ def main() -> int:
     item_refresh.connect("activate", lambda *_: trigger_refresh())
     apply_snapshot(state["snap"])
     trigger_refresh()
+    TELEMETRY.track("app_open", "linux_tray_start", screen="linux_tray", flush_now=True)
     GLib.timeout_add_seconds(REFRESH_INTERVAL_SEC, trigger_refresh)
 
     signal.signal(signal.SIGINT, signal.SIG_DFL)

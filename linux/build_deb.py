@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Reproducible Debian/Ubuntu (.deb) builder for Gadalka.tv Desktop Launcher (v2.15.0).
+Reproducible Debian/Ubuntu (.deb) builder for Gadalka.tv Desktop Launcher (v2.15.1).
 Includes System Tray / AppIndicator live lunar daemon (`gadalka-tv-tray`),
 XDG Quick Actions (`Карта дня`, `Чат с Татьяной`, `Сонник`, `Кумалак 41`, `Таро 78`),
 `gadalka://` URI handler, and multi-size hicolor icons (128/256/512).
@@ -20,10 +20,10 @@ FLATHUB_DIR = ROOT / "builds/desktop/flathub"
 SNAP_DIR = ROOT / "builds/desktop/snap"
 OUT_DIR = ROOT / "builds/desktop/debian"
 
-VERSION = "2.15.0"
+VERSION = "2.15.1"
 PACKAGE_NAME = "gadalka-tv"
 DEB_PATH = OUT_DIR / f"Gadalka-{VERSION}-linux.deb"
-FIXED_MTIME = 1798645200  # 2026-12-30T15:40:00Z
+FIXED_MTIME = 1798655100  # 2026-12-30T18:25:00Z
 
 LAUNCHER_SCRIPT = """#!/bin/sh
 set -eu
@@ -203,24 +203,25 @@ def render_png(size: int) -> bytes:
     return buf.getvalue()
 
 
-def update_metainfo_v215() -> bytes:
+def update_metainfo_v2151() -> bytes:
     metainfo_path = FLATHUB_DIR / "tv.gadalka.app.metainfo.xml"
     text = metainfo_path.read_text(encoding="utf-8")
-    if 'version="2.15.0"' not in text:
-        release_block = """  <releases>
-    <release version="2.15.0" date="2026-12-30">
-      <url type="details">https://github.com/Smolgrad/gadalka-desktop/releases/tag/v2.15.0</url>
+    if f'version="{VERSION}"' not in text:
+        release_block = f"""  <releases>
+    <release version="{VERSION}" date="2026-12-30">
+      <url type="details">https://github.com/Smolgrad/gadalka-desktop/releases/tag/v{VERSION}</url>
       <description>
-        <p>Gadalka 2.15.0 brings native desktop integration across Linux, macOS, and Windows.</p>
+        <p>Gadalka {VERSION} introduces native first-party anonymous product telemetry across Linux, macOS, and Windows.</p>
         <ul>
-          <li>Auto-detected Linux System Tray / AppIndicator live lunar status with Card of the Day and Power Hour</li>
-          <li>Clean desktop Quick Actions for Card of the Day, Chat with Tatiana, Dream Journal, Kumalak 41, and Tarot 78</li>
-          <li>Deep-link protocol handler (gadalka://) and multi-resolution hicolor icons</li>
+          <li>Built-in privacy-first anonymous product telemetry (zero PII, zero third-party SDKs or trackers) to continuously improve daily rituals and desktop ergonomics</li>
+          <li>Non-blocking batched event delivery in the Linux System Tray / AppIndicator daemon with graceful flush on exit</li>
+          <li>Includes all v2.15.0 live lunar tray status, desktop Quick Actions, and gadalka:// deep-link enhancements</li>
         </ul>
       </description>
     </release>"""
         text = text.replace("  <releases>", release_block, 1)
-        text = text.replace("Key features included in Gadalka 2.14.2:", "Key features included in Gadalka 2.15.0:")
+        text = text.replace("Key features included in Gadalka 2.15.0:", f"Key features included in Gadalka {VERSION}:")
+        text = text.replace("Key features included in Gadalka 2.14.2:", f"Key features included in Gadalka {VERSION}:")
         metainfo_path.write_text(text, encoding="utf-8")
     return metainfo_path.read_bytes()
 
@@ -252,13 +253,17 @@ def main() -> None:
 
     snapcraft_path = SNAP_DIR / "snapcraft.yaml"
     if snapcraft_path.exists():
-        sc = snapcraft_path.read_text(encoding="utf-8").replace("version: '2.14.2'", f"version: '{VERSION}'")
+        sc = (
+            snapcraft_path.read_text(encoding="utf-8")
+            .replace("version: '2.14.2'", f"version: '{VERSION}'")
+            .replace("version: '2.15.0'", f"version: '{VERSION}'")
+        )
         snapcraft_path.write_text(sc, encoding="utf-8")
 
     deb_desktop = DESKTOP_TEMPLATE.format(exec_cmd="/usr/bin/gadalka-tv", icon_ref="tv.gadalka.app").encode("utf-8")
     tray_bytes = (LINUX_SRC / "gadalka-tray.py").read_bytes()
     autostart_bytes = AUTOSTART_TRAY_DESKTOP.encode("utf-8")
-    metainfo_bytes = update_metainfo_v215()
+    metainfo_bytes = update_metainfo_v2151()
 
     copyright_bytes = (
         "Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/\n"

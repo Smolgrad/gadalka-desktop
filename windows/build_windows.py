@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Gadalka.tv v2.15.0 Windows MSIX + System Tray + Windows 11 Adaptive Card Widget Builder.
+Gadalka.tv v2.15.1 Windows MSIX + System Tray + Windows 11 Adaptive Card Widget Builder.
 Produces a reproducible, Microsoft Store & WinGet compatible `neutral` MSIX package
 supporting Windows 10 (19041+) and Windows 11 (21H2-26H1) without needing a Windows VM.
 """
@@ -20,7 +20,7 @@ ICON_SRC = ROOT / "apps/mobile/assets/icon.png"
 TEMPLATE_APPX = ROOT / "builds/msix_template/ClassicWindowsAppPackage.appx"
 OUT_DIR = ROOT / "builds/desktop/winget"
 
-VERSION = "2.15.0"
+VERSION = "2.15.1"
 MSIX_VERSION = f"{VERSION}.0"
 PACKAGE_ID = "Gadalka.tv.Gadalka.tvTarotDreams"
 PUBLISHER_CN = "CN=F0A49481-AFE8-46C1-9E52-ADC4A2579BB2"
@@ -143,9 +143,10 @@ Tags:
   - tarot
   - widgets
 ReleaseNotes: >-
-  Gadalka v{VERSION} for Windows 10/11: added live lunar System Tray helper with global Ctrl+Shift+G
-  hotkey, obsidian-and-gold quick menu (Card of the Day, Chat with Tatiana, Kumalak 41), and
-  Windows 11 Widgets Board Adaptive Card v1.6 template.
+  Gadalka v{VERSION} for Windows 10/11: added native first-party anonymous product telemetry
+  (zero PII, zero third-party SDKs) across the Windows System Tray helper, alongside live lunar
+  status, global Ctrl+Shift+G hotkey, obsidian-and-gold quick menu, and Windows 11 Widgets Board
+  Adaptive Card v1.6 template.
 ReleaseNotesUrl: https://github.com/Smolgrad/gadalka-desktop/releases/tag/v{VERSION}
 ManifestType: defaultLocale
 ManifestVersion: 1.6.0
@@ -184,8 +185,10 @@ Tags:
   - таро
   - виджеты
 ReleaseNotes: >-
-  Выпуск v{VERSION} для Windows 10/11: живой статус лунного дня в трее, быстрое меню (Карта дня, Чат с Татьяной,
-  Кумалак 41), глобальная клавиша Ctrl+Shift+G и Adaptive Card v1.6 для Windows 11 Widgets Board.
+  Выпуск v{VERSION} для Windows 10/11: встроена анонимная first-party продуктовая телеметрия
+  самообучения 360° (0 ПДн, 0 сторонних трекеров) в системный трей, а также живой статус лунного дня,
+  быстрое меню (Карта дня, Чат с Татьяной, Кумалак 41), глобальная клавиша Ctrl+Shift+G и
+  Adaptive Card v1.6 для Windows 11 Widgets Board.
 ReleaseNotesUrl: https://github.com/Smolgrad/gadalka-desktop/releases/tag/v{VERSION}
 ManifestType: locale
 ManifestVersion: 1.6.0
@@ -277,7 +280,7 @@ def main() -> None:
   </Capabilities>
   <build:Metadata>
     <build:Item Name="PWABuilder" Value="f1942deb-3436-4ccd-bcf7-87abc78105b7" />
-    <build:Item Name="GadalkaDesktopFeatures" Value="Windows11WidgetsAdaptiveCard16;WindowsTrayCtrlShiftG" />
+    <build:Item Name="GadalkaDesktopFeatures" Value="Windows11WidgetsAdaptiveCard16;WindowsTrayCtrlShiftG;FirstPartyAnonymousTelemetry360" />
   </build:Metadata>
 </Package>
 """

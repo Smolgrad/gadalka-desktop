@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-  Gadalka.tv v2.15.0 — Windows 10/11 System Tray, Live Lunar Status & Global Hotkey (Ctrl+Shift+G).
+  Gadalka.tv v2.15.1 — Windows 10/11 System Tray, Live Lunar Status & Global Hotkey (Ctrl+Shift+G).
 .DESCRIPTION
   Runs cleanly on Windows 10 (19041+) and Windows 11 (21H2-26H1) using built-in .NET WinForms
   with zero extra runtimes. Displays live lunar day & Card of the Day in the System Tray,
@@ -21,6 +21,44 @@ $createdNew = $false
 $mutex = New-Object System.Threading.Mutex($true, 'Global\GadalkaTvTray_v2150', [ref]$createdNew)
 if (-not $createdNew) {
     exit 0
+}
+
+# First-party anonymous self-learning telemetry (0 PII, non-blocking)
+$script:TelemetrySessionId = [guid]::NewGuid().ToString().ToLowerInvariant()
+$script:TelemetryStartUtc = [DateTime]::UtcNow
+
+function Send-GadalkaTelemetry {
+    param(
+        [string]$EventType,
+        [string]$Target,
+        [string]$Screen = 'windows_tray',
+        [int]$DurationSec = 0,
+        [string]$MetaTag = ''
+    )
+    try {
+        $culture = [System.Globalization.CultureInfo]::CurrentUICulture.Name
+        $lang = if ($culture.Length -ge 2) { $culture.Substring(0, 2).ToLowerInvariant() } else { 'ru' }
+        $region = [System.Globalization.RegionInfo]::CurrentRegion.TwoLetterISORegionName.ToLowerInvariant()
+        if ([string]::IsNullOrWhiteSpace($region) -or $region.Length -ne 2) { $region = 'ru' }
+        $payload = [ordered]@{
+            appId     = 'gadalka_desktop_windows'
+            eventType = $EventType
+            target    = $Target
+            country   = $region
+            lang      = $lang
+            platform  = 'desktop_windows'
+            sessionId = $script:TelemetrySessionId
+            screen    = $Screen
+        }
+        if ($DurationSec -gt 0) { $payload.durationSec = [Math]::Min(7200, $DurationSec) }
+        if (-not [string]::IsNullOrWhiteSpace($MetaTag)) { $payload.metaTag = $MetaTag }
+        $json = $payload | ConvertTo-Json -Compress
+        $wc = New-Object System.Net.WebClient
+        $wc.Encoding = [System.Text.Encoding]::UTF8
+        $wc.Headers.Add('Content-Type', 'application/json')
+        $wc.Headers.Add('User-Agent', 'GadalkaDesktop/2.15.1 (Windows)')
+        [void]$wc.UploadStringAsync([Uri]'https://api.app.gadalka.tv/v1/analytics/event', 'POST', $json)
+    } catch {}
 }
 
 # Win32 Global Hotkey (Ctrl+Shift+G) & Window Toggle helper
@@ -201,7 +239,7 @@ function Get-OfflineRitualSnapshot {
 function Get-LiveRitualSnapshot {
     $snap = Get-OfflineRitualSnapshot
     try {
-        $daily = Invoke-RestMethod -Uri 'https://api.app.gadalka.tv/v1/daily' -TimeoutSec 8 -Headers @{ 'User-Agent' = 'GadalkaDesktop/2.15.0 (Windows)' }
+        $daily = Invoke-RestMethod -Uri 'https://api.app.gadalka.tv/v1/daily' -TimeoutSec 8 -Headers @{ 'User-Agent' = 'GadalkaDesktop/2.15.1 (Windows)' }
         if ($daily -and $daily.moon -and $daily.cardOfTheDay) {
             $snap.LunarDay = [int]$daily.moon.lunarDay
             $snap.PhaseName = [string]$daily.moon.phaseName
@@ -210,7 +248,7 @@ function Get-LiveRitualSnapshot {
         }
     } catch {}
     try {
-        $timing = Invoke-RestMethod -Uri 'https://api.app.gadalka.tv/v1/daily/timing?market=ru' -TimeoutSec 8 -Headers @{ 'User-Agent' = 'GadalkaDesktop/2.15.0 (Windows)' }
+        $timing = Invoke-RestMethod -Uri 'https://api.app.gadalka.tv/v1/daily/timing?market=ru' -TimeoutSec 8 -Headers @{ 'User-Agent' = 'GadalkaDesktop/2.15.1 (Windows)' }
         if ($timing -and $timing.peakWindow) {
             $snap.PowerWindow = "$($timing.peakWindow.start)-$($timing.peakWindow.end)"
             $snap.PowerLabel = [string]$timing.peakWindow.label
@@ -301,21 +339,21 @@ $itemPower = New-Object System.Windows.Forms.ToolStripMenuItem('Час силы:
 $itemPower.Enabled = $false
 
 $itemToday = New-Object System.Windows.Forms.ToolStripMenuItem('Карта дня')
-$itemToday.Add_Click({ Open-GadalkaUrl 'https://app.gadalka.tv/' })
+$itemToday.Add_Click({ Send-GadalkaTelemetry -EventType 'tab_click' -Target 'today' -MetaTag 'tray_menu'; Open-GadalkaUrl 'https://app.gadalka.tv/' })
 
 $itemChat = New-Object System.Windows.Forms.ToolStripMenuItem('✦ Чат с Татьяной')
 $itemChat.Font = New-Object System.Drawing.Font('Segoe UI', 9.5, [System.Drawing.FontStyle]::Bold)
 $itemChat.ForeColor = [System.Drawing.Color]::FromArgb(226, 189, 99)
-$itemChat.Add_Click({ Open-GadalkaUrl 'https://app.gadalka.tv/chat' })
+$itemChat.Add_Click({ Send-GadalkaTelemetry -EventType 'tatiana_chat_click' -Target 'chat' -MetaTag 'tray_menu'; Open-GadalkaUrl 'https://app.gadalka.tv/chat' })
 
 $itemKumalak = New-Object System.Windows.Forms.ToolStripMenuItem('Кумалак 41')
-$itemKumalak.Add_Click({ Open-GadalkaUrl 'https://app.gadalka.tv/kumalak/index.html' })
+$itemKumalak.Add_Click({ Send-GadalkaTelemetry -EventType 'tab_click' -Target 'kumalak' -MetaTag 'tray_menu'; Open-GadalkaUrl 'https://app.gadalka.tv/kumalak/index.html' })
 
 $itemTarot = New-Object System.Windows.Forms.ToolStripMenuItem('Таро 78')
-$itemTarot.Add_Click({ Open-GadalkaUrl 'https://app.gadalka.tv/tarot78/' })
+$itemTarot.Add_Click({ Send-GadalkaTelemetry -EventType 'tab_click' -Target 'tarot78' -MetaTag 'tray_menu'; Open-GadalkaUrl 'https://app.gadalka.tv/tarot78/' })
 
 $itemDreams = New-Object System.Windows.Forms.ToolStripMenuItem('Сонник')
-$itemDreams.Add_Click({ Open-GadalkaUrl 'https://app.gadalka.tv/sonnik/' })
+$itemDreams.Add_Click({ Send-GadalkaTelemetry -EventType 'tab_click' -Target 'dreams' -MetaTag 'tray_menu'; Open-GadalkaUrl 'https://app.gadalka.tv/sonnik/' })
 
 $itemToggle = New-Object System.Windows.Forms.ToolStripMenuItem('Показать / Скрыть окно (Ctrl+Shift+G)')
 $itemToggle.Add_Click({
@@ -379,6 +417,7 @@ $notifyIcon.Add_DoubleClick({
 # Global Hotkey Ctrl+Shift+G
 $hotkeyWin = New-Object GadalkaHotkeyWindow
 $hotkeyWin.add_HotkeyPressed({
+    Send-GadalkaTelemetry -EventType 'tool_used' -Target 'desktop_hotkey' -MetaTag 'ctrl_shift_g'
     if (-not [GadalkaWindowControl]::ToggleExistingWindow()) {
         Open-GadalkaUrl 'https://app.gadalka.tv/'
     }
@@ -391,6 +430,10 @@ $timer.Add_Tick({ Update-TrayUI })
 $timer.Start()
 
 $itemExit.Add_Click({
+    $dwell = [int][Math]::Round(([DateTime]::UtcNow - $script:TelemetryStartUtc).TotalSeconds)
+    if ($dwell -gt 0) {
+        Send-GadalkaTelemetry -EventType 'screen_dwell' -Target 'windows_tray' -DurationSec $dwell -MetaTag 'tray_exit'
+    }
     $timer.Stop()
     $hotkeyWin.Dispose()
     $notifyIcon.Visible = $false
@@ -400,5 +443,6 @@ $itemExit.Add_Click({
     [System.Windows.Forms.Application]::Exit()
 })
 
+Send-GadalkaTelemetry -EventType 'app_open' -Target 'windows_tray_start'
 Update-TrayUI
 [System.Windows.Forms.Application]::Run()

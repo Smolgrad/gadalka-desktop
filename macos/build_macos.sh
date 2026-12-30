@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-VERSION="2.15.0"
-BUILD_NUM="2150"
+VERSION="2.15.1"
+BUILD_NUM="2151"
 BUNDLE_ID="tv.gadalka.desktop"
 APP_NAME="Gadalka"
 MIN_MACOS="12.0"
@@ -22,15 +22,15 @@ rm -rf "$APP_BUNDLE" "$DMG_PATH" "$ZIP_PATH" "$OUT_DIR/${APP_NAME}-arm64" "$OUT_
 mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources"
 
 echo "[1/6] Compiling universal binary (arm64 + x86_64, macOS ${MIN_MACOS}+)..."
-swiftc -O -target "arm64-apple-macosx${MIN_MACOS}" \
+swiftc -O -parse-as-library -target "arm64-apple-macosx${MIN_MACOS}" \
   -framework AppKit -framework WebKit -framework UniformTypeIdentifiers \
   -framework UserNotifications -framework Carbon \
-  "$SRC_DIR/GadalkaDesktop.swift" -o "$OUT_DIR/${APP_NAME}-arm64"
+  "$SRC_DIR/GadalkaDesktop.swift" "$SRC_DIR/GadalkaTelemetry.swift" -o "$OUT_DIR/${APP_NAME}-arm64"
 
-swiftc -O -target "x86_64-apple-macosx${MIN_MACOS}" \
+swiftc -O -parse-as-library -target "x86_64-apple-macosx${MIN_MACOS}" \
   -framework AppKit -framework WebKit -framework UniformTypeIdentifiers \
   -framework UserNotifications -framework Carbon \
-  "$SRC_DIR/GadalkaDesktop.swift" -o "$OUT_DIR/${APP_NAME}-x86_64"
+  "$SRC_DIR/GadalkaDesktop.swift" "$SRC_DIR/GadalkaTelemetry.swift" -o "$OUT_DIR/${APP_NAME}-x86_64"
 
 lipo -create "$OUT_DIR/${APP_NAME}-arm64" "$OUT_DIR/${APP_NAME}-x86_64" \
   -output "$APP_BUNDLE/Contents/MacOS/${APP_NAME}"
@@ -144,7 +144,8 @@ cat > "$JSON_PATH" <<EOF
     "obsidian_gold_popover",
     "global_hotkey_cmd_shift_g",
     "native_un_notifications",
-    "gadalka_deeplinks"
+    "gadalka_deeplinks",
+    "first_party_anonymous_telemetry"
   ],
   "release_date": "2026-12-30"
 }

@@ -1,0 +1,39 @@
+# Created with Gadalka.tv Desktop Packager v2.15.1
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+
+PackageIdentifier: Gadalka.GadalkaTV
+PackageVersion: 2.15.1
+PackageLocale: en-US
+Publisher: Gadalka.tv
+PublisherUrl: https://app.gadalka.tv/
+PublisherSupportUrl: https://app.gadalka.tv/developer/
+PrivacyUrl: https://app.gadalka.tv/privacy.html
+Author: Gadalka.tv
+PackageName: Gadalka
+PackageUrl: https://app.gadalka.tv/
+License: Proprietary
+LicenseUrl: https://app.gadalka.tv/terms.html
+Copyright: Copyright (c) 2026 Gadalka.tv. All rights reserved.
+ShortDescription: Calm daily reflection, offline dream symbol journal, live tray, and 2027 lunar guide (18+).
+Description: >-
+  Gadalka is a calm personal cultural reflection workspace combining 78-card Tarot spreads,
+  traditional Kazakh 41-stone Kumalak, an offline-friendly dream symbol journal, the 2027 lunar
+  calendar, Windows 10/11 live System Tray with Ctrl+Shift+G quick summon, Windows 11 Widgets Board
+  Adaptive Card template, Evening Sanctuary TV mode, and private consultations inside one uncluttered app.
+  Intended for adults aged 18+ for personal reflection and entertainment.
+Moniker: gadalka
+Tags:
+  - dream-journal
+  - kumalak
+  - lunar-calendar
+  - reflection
+  - tarot
+  - widgets
+ReleaseNotes: >-
+  Gadalka v2.15.1 for Windows 10/11: added native first-party anonymous product telemetry
+  (zero PII, zero third-party SDKs) across the Windows System Tray helper, alongside live lunar
+  status, global Ctrl+Shift+G hotkey, obsidian-and-gold quick menu, and Windows 11 Widgets Board
+  Adaptive Card v1.6 template.
+ReleaseNotesUrl: https://github.com/Smolgrad/gadalka-desktop/releases/tag/v2.15.1
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0
